@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>全國災害防救志願組織清冊分析</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--ink:#2a2420;--sub:#6e6259;--line:#e2dad2;--a:#2f7f78;--b:#c2693a;--c:#6a5aa8;--d:#b08a2a;--grid:#ece6df;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1613;--card:#241e1a;--ink:#efe8e1;--sub:#b0a398;--line:#3a312b;--a:#5fb8af;--b:#e08d5f;--c:#9c8ee0;--d:#d9b24d;--grid:#312a25}}
+:root[data-theme="dark"]{--bg:#1a1613;--card:#241e1a;--ink:#efe8e1;--sub:#b0a398;--line:#3a312b;--a:#5fb8af;--b:#e08d5f;--c:#9c8ee0;--d:#d9b24d;--grid:#312a25}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.7rem;margin:0 0 4px}
+.sub{color:var(--sub);margin:0 0 20px;font-size:.92rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:6px}
+.kpi{padding:12px 14px}.kpi b{display:block;font-size:1.6rem}.kpi span{color:var(--sub);font-size:.82rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{padding:16px;min-width:0}.wide{grid-column:1/-1}
+h2{font-size:1.05rem;margin:0 0 2px}h3{font-size:.95rem;margin:0 0 6px}
+.note{color:var(--sub);font-size:.84rem;margin:0 0 12px}
+.box{position:relative;height:300px}.box.tall{height:420px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}.tw{overflow-x:auto}
+ul.ins{margin:0;padding-left:1.2em}ul.ins li{margin-bottom:8px}
+@media(max-width:720px){.grid,.two{grid-template-columns:1fr}}
+footer{color:var(--sub);font-size:.8rem;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>全國災害防救志願組織清冊分析</h1>
+<p class="sub">資料更新日期：115年1月20日　共 61 個志願組織、11 個縣市有登錄（含金門縣）。團體清冊的分析見另一個頁面。</p>
+<div class="kpis">
+<div class="kpi"><b>1,671</b><span>救災識別證總人數</span></div>
+<div class="kpi"><b>54%</b><span>睦鄰救援隊人力占比</span></div>
+<div class="kpi"><b>約 40%</b><span>女性占比</span></div>
+<div class="kpi"><b>67%</b><span>證書於 2026-12-31 到期</span></div>
+</div>
+<div class="grid">
+<section class="card wide"><h2>各縣市人數與志願組織類別</h2><p class="note">南投縣 551 人，占全國約三分之一</p><div class="box tall"><canvas id="c1" role="img" aria-label="各縣市類別堆疊橫條圖"></canvas></div></section>
+<section class="card"><h2>類別占比（人數）</h2><p class="note">睦鄰 901、防宣 382、緊急救援 305、救護 83</p><div class="box"><canvas id="c2" role="img" aria-label="類別甜甜圈圖"></canvas></div></section>
+<section class="card"><h2>類別與組織數</h2><p class="note">睦鄰 31 隊、防宣 17 隊、緊急救援 12 隊、救護 1 隊</p><div class="box"><canvas id="c3" role="img" aria-label="各類別組織數"></canvas></div></section>
+<section class="card wide"><h2>各縣市性別人數</h2><p class="note">新竹縣 17 個婦女防火宣導隊全為女性，拉高了整體女性比例</p><div class="box"><canvas id="c4" role="img" aria-label="各縣市性別堆疊圖"></canvas></div></section>
+<section class="card"><h2>組織平均年齡分布</h2><p class="note" id="agenote"></p><div class="box"><canvas id="c5" role="img" aria-label="年齡分布圖"></canvas></div></section>
+<section class="card"><h2>組織規模分布</h2><p class="note" id="sznote"></p><div class="box"><canvas id="c6" role="img" aria-label="規模分布圖"></canvas></div></section>
+<section class="card wide"><h2>各縣市組織平均年齡</h2><p class="note">各組織平均年齡的簡單平均，不是依人數加權</p><div class="box"><canvas id="c7" role="img" aria-label="各縣市平均年齡"></canvas></div></section>
+<section class="card wide"><h2>年齡最高與最低的組織</h2><div class="two"><div class="tw"><h3>平均年齡最高</h3><table><tr><th>組織</th><th>歲</th></tr><tr><td>南投縣埔里鎮桃米里睦鄰救援隊</td><td>76</td></tr><tr><td>南投縣中寮鄉福盛睦鄰救援隊</td><td>73</td></tr><tr><td>南投縣水里鄉民和村睦鄰救援隊</td><td>73</td></tr><tr><td>南投縣竹山鎮木屐寮秀林睦鄰救援隊</td><td>73</td></tr><tr><td>臺北市中山睦鄰救援隊</td><td>71</td></tr></table></div><div class="tw"><h3>平均年齡最低</h3><table><tr><th>組織</th><th>歲</th></tr><tr><td>新竹市鳳凰志工隊</td><td>44</td></tr><tr><td>臺南市虎尾寮民間緊急救援隊</td><td>49</td></tr><tr><td>新竹縣婦女防火宣導總隊高鐵分隊</td><td>50</td></tr><tr><td>澎湖縣吉貝村緊急救援隊</td><td>52</td></tr><tr><td>臺北市內湖睦鄰救援隊</td><td>53</td></tr></table></div></div></section>
+<section class="card wide"><h2>證書效期狀態</h2><p class="note">以 2026-11-26 為基準。南投、新竹、彰化、臺中的組織效期都是 2026-12-31</p><div class="box tall"><canvas id="c8" role="img" aria-label="各縣市證書效期堆疊圖"></canvas></div></section>
+<section class="card wide"><h2>團體與志願組織合計（各縣市）</h2><p class="note">團體 5,159 人加志願組織 1,671 人，合計 6,830 人。金門縣只出現在志願組織清冊</p><div class="box tall"><canvas id="c9" role="img" aria-label="團體與志願組織合計圖"></canvas></div></section>
+<section class="card wide"><h2>重點發現與建議</h2><ul class="ins">
+<li><b>睦鄰救援隊是主力，且集中在南投。</b>睦鄰隊共 901 人，南投一縣就有 19 隊、531 人，占全國志願組織人力三成多，多為偏鄉里鄰編組。</li>
+<li><b>新竹縣的婦女防火宣導隊撐起女性比例。</b>17 隊 382 人全為女性，占全國女性的 57%；扣除後，其餘組織女性約 22%。</li>
+<li><b>年齡偏高。</b>多數組織平均年齡落在 55 到 70 歲，南投多隊在 66 到 76 歲，需要規劃接班。</li>
+<li><b>證書集中在年底到期。</b>1,116 人（67%）的效期為 2026-12-31，另有基隆喜市睦鄰、臺北大安、中正、內湖共 116 人已過期。年底換證若延誤，可能造成大面積空窗。資料可能已更新，仍建議向主管機關確認。</li>
+<li><b>登錄縣市只有一半。</b>新北、桃園、苗栗、雲林、嘉義縣、高雄、屏東、宜蘭、花蓮、臺東、連江沒有志願組織登錄。</li>
+<li><b>緊急救援隊與救護人力少。</b>民間緊急救援隊 12 隊 305 人，其中澎湖 93 人；救護類只有新竹市鳳凰志工隊 83 人。</li>
+<li><b>規模小且有 20 人門檻現象。</b>多數組織在 20 到 30 人之間，剛好 20 人的組織特別多，可能與編組門檻有關。</li>
+</ul></section>
+</div>
+<footer>資料來源：全國災害防救志願組織清冊。各縣市人數取自清冊縣市總計列；效期狀態依各組織效期日期推算。</footer>
+</main>
+<script>
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={a:css('--a'),b:css('--b'),c:css('--c'),d:css('--d'),sub:css('--sub'),grid:css('--grid')};
+Chart.defaults.color=C.sub;Chart.defaults.font.family='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+const gx={grid:{color:C.grid}};
+const sc=(s)=>({x:{stacked:s,...gx},y:{stacked:s,...gx}});
+// [縣市,總計,男,女,防宣,救護,緊急救援,睦鄰]
+const D=[["南投",551,489,62,0,0,20,531],["新竹縣",382,0,382,382,0,0,0],["臺北",199,118,81,0,0,0,199],["澎湖",129,95,34,0,0,93,36],["基隆",126,100,26,0,0,103,23],["新竹市",83,45,38,0,83,0,0],["臺中",56,50,6,0,0,56,0],["彰化",44,37,7,0,0,0,44],["嘉義市",36,26,10,0,0,0,36],["臺南",33,23,10,0,0,33,0],["金門",32,22,10,0,0,0,32]];
+const L=D.map(d=>d[0]);
+new Chart(c1,{type:'bar',data:{labels:L,datasets:[{label:'睦鄰',data:D.map(d=>d[7]),backgroundColor:C.a},{label:'防宣',data:D.map(d=>d[4]),backgroundColor:C.b},{label:'緊急救援',data:D.map(d=>d[6]),backgroundColor:C.c},{label:'救護',data:D.map(d=>d[5]),backgroundColor:C.d}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:sc(true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+new Chart(c2,{type:'doughnut',data:{labels:['睦鄰','防宣','緊急救援','救護'],datasets:[{data:[901,382,305,83],backgroundColor:[C.a,C.b,C.c,C.d],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom'}}}});
+new Chart(c3,{type:'bar',data:{labels:['睦鄰','防宣','緊急救援','救護'],datasets:[{data:[31,17,12,1],backgroundColor:[C.a,C.b,C.c,C.d]}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:gx,y:{...gx,title:{display:true,text:'組織數'}}}}});
+new Chart(c4,{type:'bar',data:{labels:L,datasets:[{label:'男',data:D.map(d=>d[2]),backgroundColor:C.a},{label:'女',data:D.map(d=>d[3]),backgroundColor:C.b}]},options:{maintainAspectRatio:false,scales:sc(true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+// 各組織平均年齡與規模
+const A={南投:[64,73,56,73,66,55,73,60,57,67,66,69,62,76,69,69,64,61,58,59],新竹縣:[66,68,63,65,65,66,70,62,50,64,66,64,62,66,61,66,65],臺北:[61,66,71,66,53,59,67],澎湖:[66,52,57,56,59],基隆:[61,62,63,58,58],新竹市:[44],臺中:[57,57],彰化:[60],嘉義市:[58],臺南:[49],金門:[62]};
+const Z=[10,10,32,20,20,20,20,20,57,47,21,43,32,20,30,22,46,20,20,41,50,20,24,20,25,24,20,20,18,22,21,20,20,20,20,18,20,30,39,33,22,32,22,21,19,34,23,25,25,83,36,20,44,36,33,36,26,20,25,22,32];
+const ages=Object.values(A).flat(),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const ab=[['50 歲以下',0,49],['50–54',50,54],['55–59',55,59],['60–64',60,64],['65–69',65,69],['70 歲以上',70,99]];
+document.getElementById('agenote').textContent='共 '+ages.length+' 隊，平均 '+mean(ages).toFixed(1)+' 歲；60 歲以上有 '+ages.filter(x=>x>=60).length+' 隊';
+new Chart(c5,{type:'bar',data:{labels:ab.map(b=>b[0]),datasets:[{data:ab.map(b=>ages.filter(x=>x>=b[1]&&x<=b[2]).length),backgroundColor:C.b}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:gx,y:{...gx,title:{display:true,text:'組織數'}}}}});
+const zb=[['10–19',10,19],['20',20,20],['21–29',21,29],['30–39',30,39],['40 以上',40,999]];
+const s=[...Z].sort((a,b)=>a-b);
+document.getElementById('sznote').textContent='共 '+Z.length+' 隊，中位數 '+s[Math.floor(s.length/2)]+' 人，剛好 20 人的有 '+Z.filter(x=>x==20).length+' 隊';
+new Chart(c6,{type:'bar',data:{labels:zb.map(b=>b[0]),datasets:[{data:zb.map(b=>Z.filter(x=>x>=b[1]&&x<=b[2]).length),backgroundColor:C.a}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:gx,y:{...gx,title:{display:true,text:'組織數'}}}}});
+const am=Object.entries(A).map(([k,v])=>[k,+mean(v).toFixed(1)]).sort((a,b)=>b[1]-a[1]);
+new Chart(c7,{type:'bar',data:{labels:am.map(x=>x[0]),datasets:[{data:am.map(x=>x[1]),backgroundColor:C.c}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:gx,y:{...gx,min:40,title:{display:true,text:'歲'}}}}});
+// 效期 [已過期,2026年底前,之後]
+const E={南投:[0,551,0],新竹縣:[0,382,0],臺北:[93,0,106],澎湖:[0,0,129],基隆:[23,0,103],新竹市:[0,83,0],臺中:[0,56,0],彰化:[0,44,0],嘉義市:[0,0,36],臺南:[0,0,33],金門:[0,0,32]};
+new Chart(c8,{type:'bar',data:{labels:L,datasets:[{label:'已過期',data:L.map(l=>E[l][0]),backgroundColor:C.b},{label:'2026-12-31 到期',data:L.map(l=>E[l][1]),backgroundColor:C.d},{label:'2027 年以後',data:L.map(l=>E[l][2]),backgroundColor:C.a}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:sc(true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+// 合計
+const G={新北:1268,高雄:567,臺中:519,南投:332,彰化:251,桃園:249,宜蘭:228,花蓮:207,苗栗:206,臺北:178,屏東:190,新竹縣:153,臺南:131,臺東:127,雲林:169,新竹市:118,嘉義市:93,嘉義縣:87,基隆:46,澎湖:40,金門:0};
+const V=Object.fromEntries(D.map(d=>[d[0],d[1]]));
+const K=Object.keys(G).sort((a,b)=>(G[b]+(V[b]||0))-(G[a]+(V[a]||0)));
+new Chart(c9,{type:'bar',data:{labels:K,datasets:[{label:'災害防救團體',data:K.map(k=>G[k]),backgroundColor:C.a},{label:'志願組織',data:K.map(k=>V[k]||0),backgroundColor:C.b}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:sc(true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+</script>
+</body>
+</html>
