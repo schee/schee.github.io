@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>全國災害防救團體清冊分析</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#14282e;--sub:#5a6e74;--line:#d9e2e5;--water:#1f7a9c;--land:#c58a2b;--mount:#4f7a4a;--med:#b5483f;--grid:#e3eaec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1e;--card:#172429;--ink:#e6eef0;--sub:#93a8ae;--line:#2a3b41;--water:#4db3d6;--land:#e0a94d;--mount:#7fb277;--med:#e0786e;--grid:#24343a}}
+:root[data-theme="dark"]{--bg:#0f1a1e;--card:#172429;--ink:#e6eef0;--sub:#93a8ae;--line:#2a3b41;--water:#4db3d6;--land:#e0a94d;--mount:#7fb277;--med:#e0786e;--grid:#24343a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.7rem;margin:0 0 4px}
+.sub{color:var(--sub);margin:0 0 20px;font-size:.92rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.kpi b{display:block;font-size:1.6rem}
+.kpi span{color:var(--sub);font-size:.82rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;min-width:0}
+.card.wide{grid-column:1/-1}
+h2{font-size:1.05rem;margin:0 0 2px}
+.note{color:var(--sub);font-size:.84rem;margin:0 0 12px}
+.box{position:relative;height:300px}
+.box.tall{height:520px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}.box.tall{height:480px}}
+table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}.tw{overflow-x:auto}.zero{color:var(--sub);opacity:.5}ul.ins{margin:0;padding-left:1.2em}ul.ins li{margin-bottom:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:720px){.two{grid-template-columns:1fr}}h3{font-size:.95rem;margin:0 0 6px}
+footer{color:var(--sub);font-size:.8rem;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>全國登錄災害防救團體清冊分析</h1>
+<p class="sub">資料更新日期：115年1月20日　共 137 個團體、20 個縣市（無連江縣、金門縣）</p>
+<div class="kpis">
+<div class="kpi"><b>5,159</b><span>救災識別證總人數</span></div>
+<div class="kpi"><b>55%</b><span>水域類人力占比</span></div>
+<div class="kpi"><b>約 75%</b><span>男性占比</span></div>
+<div class="kpi"><b>1,564</b><span>證書效期已過（截至 2026-11-26）</span></div>
+</div>
+<div class="grid">
+<section class="card wide"><h2>各縣市人數與協勤類別</h2><p class="note">新北市 1,268 人，占全國約四分之一</p><div class="box tall"><canvas id="c1" role="img" aria-label="各縣市協勤類別堆疊橫條圖"></canvas></div></section>
+<section class="card"><h2>協勤類別占比</h2><p class="note">水域 2,854、陸域 1,387、山域 646、救護 272</p><div class="box"><canvas id="c2" role="img" aria-label="協勤類別甜甜圈圖"></canvas></div></section>
+<section class="card"><h2>證書效期狀態</h2><p class="note">以 2026-11-26 為基準，建議向主管機關確認是否已換證</p><div class="box"><canvas id="c3" role="img" aria-label="證書效期狀態圖"></canvas></div></section>
+<section class="card wide"><h2>各縣市性別人數</h2><p class="note">男女人數（人）</p><div class="box"><canvas id="c4" role="img" aria-label="各縣市性別堆疊直條圖"></canvas></div></section>
+<section class="card wide"><h2>人數最多的 10 個團體</h2><div class="box"><canvas id="c5" role="img" aria-label="人數前十團體橫條圖"></canvas></div></section>
+<section class="card wide"><h2>各縣市類別組成（占比）</h2><p class="note">每個縣市的人力中各類別所占百分比</p><div class="box tall"><canvas id="c6" role="img" aria-label="各縣市類別占比圖"></canvas></div></section>
+<section class="card wide"><h2>類別覆蓋矩陣</h2><p class="note">各縣市在各類別登錄的人數，灰色 0 代表沒有登錄團體</p><div class="tw"><table id="cov"></table></div></section>
+<section class="card"><h2>團體規模分布</h2><p class="note" id="sz-note"></p><div class="box"><canvas id="c7" role="img" aria-label="團體規模分布圖"></canvas></div></section>
+<section class="card"><h2>各縣市團體數與平均規模</h2><p class="note">長條為團體數，折線為每團平均人數</p><div class="box"><canvas id="c8" role="img" aria-label="團體數與平均規模圖"></canvas></div></section>
+<section class="card wide"><h2>女性比例（各縣市）</h2><p class="note">女性人數占該縣市總人數的百分比，全國平均約 <span id="fall"></span></p><div class="box"><canvas id="c9" role="img" aria-label="各縣市女性比例圖"></canvas></div></section>
+<section class="card wide"><h2>各縣市證書效期狀態</h2><p class="note">以 2026-11-26 為基準。新北 32 個團體效期同為 2026-01-26，是已過期人數的主要來源</p><div class="box tall"><canvas id="c10" role="img" aria-label="各縣市證書效期堆疊圖"></canvas></div></section>
+<section class="card wide"><h2>團體平均年齡</h2><p class="note">清冊只有各團體平均年齡，多數落在 47 到 60 歲</p><div class="two"><div><h3>平均年齡最高</h3><div class="tw"><table><tr><th>團體</th><th>歲</th></tr><tr><td>社團法人水里救援協會（南投）</td><td>66</td></tr><tr><td>社團法人新竹市救急會</td><td>65</td></tr><tr><td>高雄市甲仙救難協會</td><td>65</td></tr><tr><td>社團法人宜蘭縣救難協會</td><td>65</td></tr><tr><td>花蓮縣台九線救難協會</td><td>62</td></tr></table></div></div><div><h3>平均年齡最低</h3><div class="tw"><table><tr><th>團體</th><th>歲</th></tr><tr><td>台灣院前救護協會（新北）</td><td>33</td></tr><tr><td>社團法人臺南市緊急救護協會</td><td>36</td></tr><tr><td>花蓮縣潛水協會</td><td>36</td></tr><tr><td>社團法人臺中市民團協會</td><td>37</td></tr><tr><td>花蓮縣海上救生協會、臺東縣海上救生協會</td><td>38</td></tr></table></div></div></div><p class="note" style="margin-top:10px">年輕的團體多屬救護、潛水或海上救生，傳統陸域救難團體的年紀偏高。</p></section>
+<section class="card wide"><h2>重點發現與建議</h2><ul class="ins"><li><b>水域人力過度集中。</b>水域占 55%，新北一地就有 1,077 人，占全國水域人力三成以上；新北 32 個團體中有 26 個登錄水域。</li><li><b>救護人力最薄弱。</b>只有新北、桃園、苗栗、彰化、臺南 5 個縣市登錄救護，共 272 人，占 5%；基隆、澎湖、屏東和東部三縣市都沒有。</li><li><b>山域與陸域有地區缺口。</b>宜蘭、花蓮、臺東沒有山域登錄，與山區多、地形陡峭的條件不太相稱。</li><li><b>單一類別縣市。</b>基隆、屏東、澎湖只登錄水域，其他類別沒有覆蓋。</li><li><b>證書管理有空窗風險。</b>約 30% 的人員證書效期已過，其中新北全數 1,268 人集中在同一天到期；另有 1,054 人在 2026 年底前到期。實際上可能已換證，仍建議向主管機關確認。</li><li><b>世代更替與性別。</b>平均年齡偏高，女性約占四分之一以下，桃園與新竹市較高（約 3 成），基隆與宜蘭偏低。招募年輕與女性志工是長期課題。</li><li><b>規模偏小。</b>多數團體在 20 到 40 人之間，大型團體只有少數，遇到大規模災害時需要跨團體調度。</li></ul></section>
+</div>
+<footer>資料來源：全國登錄在案之災害防救團體清冊。各縣市數字取自清冊的縣市總計列；證書效期狀態依各團體效期日期推算。</footer>
+</main>
+<script>
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={water:css('--water'),land:css('--land'),mount:css('--mount'),med:css('--med'),ink:css('--ink'),sub:css('--sub'),grid:css('--grid')};
+Chart.defaults.color=C.sub;Chart.defaults.font.family='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+const D=[
+["新北",1268,131,1077,0,60,955,313],["高雄",567,98,261,208,0,425,142],["臺中",519,69,117,333,0,430,89],
+["南投",332,177,66,89,0,272,60],["彰化",251,0,52,154,45,203,48],["桃園",249,26,134,0,89,167,82],
+["宜蘭",228,0,169,59,0,205,23],["花蓮",207,0,134,73,0,172,35],["苗栗",206,0,42,106,58,178,28],
+["臺北",178,46,84,48,0,146,32],["屏東",190,0,190,0,0,163,27],["新竹縣",153,50,103,0,0,114,39],
+["臺南",131,49,62,0,20,104,27],["臺東",127,0,68,59,0,104,23],["雲林",169,0,58,111,0,146,23],
+["新竹市",118,0,80,38,0,81,37],["嘉義市",93,0,50,43,0,76,17],["嘉義縣",87,0,21,66,0,70,17],
+["基隆",46,0,46,0,0,44,2],["澎湖",40,0,40,0,0,40,0]
+].sort((a,b)=>b[1]-a[1]);
+const L=D.map(d=>d[0]);
+const sc=(x,y)=>({x:{stacked:x,grid:{color:C.grid}},y:{stacked:y,grid:{color:C.grid}}});
+new Chart(c1,{type:'bar',data:{labels:L,datasets:[
+{label:'水域',data:D.map(d=>d[3]),backgroundColor:C.water},
+{label:'陸域',data:D.map(d=>d[4]),backgroundColor:C.land},
+{label:'山域',data:D.map(d=>d[2]),backgroundColor:C.mount},
+{label:'救護',data:D.map(d=>d[5]),backgroundColor:C.med}]},
+options:{indexAxis:'y',maintainAspectRatio:false,scales:sc(true,true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+new Chart(c2,{type:'doughnut',data:{labels:['水域','陸域','山域','救護'],datasets:[{data:[2854,1387,646,272],backgroundColor:[C.water,C.land,C.mount,C.med],borderWidth:0}]},
+options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom'}}}});
+new Chart(c3,{type:'bar',data:{labels:['已過期','2026 年底前到期','2027 年以後'],datasets:[{data:[1564,1054,2541],backgroundColor:[C.med,C.land,C.mount]}]},
+options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc(false,false)}});
+new Chart(c4,{type:'bar',data:{labels:L,datasets:[
+{label:'男',data:D.map(d=>d[6]),backgroundColor:C.water},
+{label:'女',data:D.map(d=>d[7]),backgroundColor:C.land}]},
+options:{maintainAspectRatio:false,scales:sc(true,true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+const T=[["新北市救難協會",175],["南投縣山難救助協會",121],["高雄市山難救助協會",98],["台灣樂山協會",85],["宜蘭縣蘭陽救援協會",73],["新北市救生員教育服務推廣協會",69],["屏東縣水上救生協會",68],["新店同心救難隊",67],["苗栗縣救難協會",66],["雲林縣特種搜救協會",62]];
+new Chart(c5,{type:'bar',data:{labels:T.map(t=>t[0]),datasets:[{data:T.map(t=>t[1]),backgroundColor:C.water}]},
+options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc(false,false)}});
+const S={新北:[37,46,33,33,24,67,31,32,31,27,85,22,32,45,29,25,36,26,21,39,34,22,27,69,175,41,30,29,22,35,31,32],高雄:[28,98,44,41,20,23,20,57,26,33,38,20,28,41,50],臺中:[47,20,21,30,25,38,29,51,22,30,41,20,34,37,33,41],桃園:[19,40,18,26,49,30,37,30],宜蘭:[25,36,41,73,30,23],花蓮:[32,22,20,27,28,46,32],南投:[121,30,56,42,59,24],苗栗:[66,26,40,22,32,20],臺北:[46,48,21,33,30],彰化:[21,52,45,79,54],屏東:[68,20,59,20,23],臺南:[34,20,24,25,28],臺東:[22,35,24,46],雲林:[26,32,62,49],新竹市:[39,38,41],嘉義縣:[24,21,42],嘉義市:[30,20,43],新竹縣:[103,50],基隆:[46],澎湖:[40]};
+// 類別占比
+const pct=(v,d)=>d[1]?+(v/d[1]*100).toFixed(1):0;
+new Chart(c6,{type:'bar',data:{labels:L,datasets:[{label:'水域',data:D.map(d=>pct(d[3],d)),backgroundColor:C.water},{label:'陸域',data:D.map(d=>pct(d[4],d)),backgroundColor:C.land},{label:'山域',data:D.map(d=>pct(d[2],d)),backgroundColor:C.mount},{label:'救護',data:D.map(d=>pct(d[5],d)),backgroundColor:C.med}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{stacked:true,max:100,grid:{color:C.grid},ticks:{callback:v=>v+'%'}},y:{stacked:true,grid:{color:C.grid}}},plugins:{tooltip:{mode:'index',intersect:false,callbacks:{label:c=>c.dataset.label+' '+c.parsed.x+'%'}}}}});
+// 覆蓋矩陣
+const cv=document.getElementById('cov');
+cv.innerHTML='<tr><th>縣市</th><th>水域</th><th>陸域</th><th>山域</th><th>救護</th><th>團體數</th></tr>'+D.map(d=>'<tr><td>'+d[0]+'</td>'+[d[3],d[4],d[2],d[5]].map(v=>v?'<td>'+v.toLocaleString()+'</td>':'<td class="zero">0</td>').join('')+'<td>'+S[d[0]].length+'</td></tr>').join('');
+// 規模分布
+const all=Object.values(S).flat();const bk=[['20–24',20,24],['25–29',25,29],['30–39',30,39],['40–59',40,59],['60 人以上',60,999]];
+const bc=bk.map(b=>all.filter(x=>x>=b[1]&&x<=b[2]).length);
+const srt=[...all].sort((a,b)=>a-b),med=srt[Math.floor(srt.length/2)];
+document.getElementById('sz-note').textContent='共 '+all.length+' 個團體，中位數 '+med+' 人，最小 '+srt[0]+' 人，最大 '+srt[srt.length-1]+' 人';
+new Chart(c7,{type:'bar',data:{labels:bk.map(b=>b[0]),datasets:[{data:bc,backgroundColor:C.water}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:C.grid}},y:{grid:{color:C.grid},title:{display:true,text:'團體數'}}}}});
+// 團體數與平均規模
+const g=D.map(d=>S[d[0]].length),av=D.map(d=>+(d[1]/S[d[0]].length).toFixed(1));
+new Chart(c8,{data:{labels:L,datasets:[{type:'bar',label:'團體數',data:g,backgroundColor:C.water,yAxisID:'y'},{type:'line',label:'平均人數／團',data:av,borderColor:C.land,backgroundColor:C.land,yAxisID:'y1',tension:.2}]},options:{maintainAspectRatio:false,scales:{x:{grid:{color:C.grid}},y:{grid:{color:C.grid},title:{display:true,text:'團體數'}},y1:{position:'right',grid:{display:false},title:{display:true,text:'平均人數'}}}}});
+// 女性比例
+const fr=D.map(d=>+(d[7]/d[1]*100).toFixed(1)),tf=D.reduce((a,d)=>a+d[7],0);
+document.getElementById('fall').textContent=(tf/5159*100).toFixed(1)+'%';
+const fo=L.map((l,i)=>[l,fr[i]]).sort((a,b)=>b[1]-a[1]);
+new Chart(c9,{type:'bar',data:{labels:fo.map(x=>x[0]),datasets:[{data:fo.map(x=>x[1]),backgroundColor:C.land}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:C.grid}},y:{grid:{color:C.grid},ticks:{callback:v=>v+'%'}}}}});
+// 效期狀態 [已過期,2026年底前,2027年以後]
+const E={新北:[1268,0,0],高雄:[0,0,567],臺中:[22,78,419],南投:[0,332,0],彰化:[0,251,0],桃園:[0,0,249],宜蘭:[91,0,137],花蓮:[0,207,0],苗栗:[0,0,206],臺北:[0,48,130],屏東:[0,0,190],新竹縣:[0,0,153],臺南:[34,0,97],臺東:[0,0,127],雲林:[62,0,107],新竹市:[0,118,0],嘉義市:[0,20,73],嘉義縣:[87,0,0],基隆:[0,0,46],澎湖:[0,0,40]};
+new Chart(c10,{type:'bar',data:{labels:L,datasets:[{label:'已過期',data:L.map(l=>E[l][0]),backgroundColor:C.med},{label:'2026 年底前到期',data:L.map(l=>E[l][1]),backgroundColor:C.land},{label:'2027 年以後',data:L.map(l=>E[l][2]),backgroundColor:C.mount}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:sc(true,true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+</script>
+</body>
+</html>
