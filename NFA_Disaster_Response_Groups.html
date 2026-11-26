@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taiwan Registered Disaster Prevention & Response Groups: Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f3f6f7;--card:#fff;--ink:#14282e;--sub:#5a6e74;--line:#d9e2e5;--water:#1f7a9c;--land:#c58a2b;--mount:#4f7a4a;--med:#b5483f;--grid:#e3eaec;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1e;--card:#172429;--ink:#e6eef0;--sub:#93a8ae;--line:#2a3b41;--water:#4db3d6;--land:#e0a94d;--mount:#7fb277;--med:#e0786e;--grid:#24343a}}
+:root[data-theme="dark"]{--bg:#0f1a1e;--card:#172429;--ink:#e6eef0;--sub:#93a8ae;--line:#2a3b41;--water:#4db3d6;--land:#e0a94d;--mount:#7fb277;--med:#e0786e;--grid:#24343a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.55}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--sub);margin:0 0 20px;font-size:.92rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:6px}
+.kpi{padding:12px 14px}.kpi b{display:block;font-size:1.6rem}.kpi span{color:var(--sub);font-size:.82rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{padding:16px;min-width:0}.wide{grid-column:1/-1}
+h2{font-size:1.05rem;margin:0 0 2px}h3{font-size:.95rem;margin:0 0 6px}
+.note{color:var(--sub);font-size:.84rem;margin:0 0 12px}
+.box{position:relative;height:300px}.box.tall{height:520px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}.tw{overflow-x:auto}.zero{color:var(--sub);opacity:.5}
+ul.ins{margin:0;padding-left:1.2em}ul.ins li{margin-bottom:8px}
+@media(max-width:720px){.grid,.two{grid-template-columns:1fr}.box.tall{height:480px}}
+footer{color:var(--sub);font-size:.8rem;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Taiwan Registered Disaster Prevention & Response Groups: Analysis</h1>
+<p class="sub">Roster updated 20 Jan 2026 (ROC 115) · 137 groups across 20 counties and cities (none in Lienchiang or Kinmen). Group names are kept in Chinese.</p>
+<div class="kpis">
+<div class="kpi"><b>5,159</b><span>Total ID-badge holders</span></div>
+<div class="kpi"><b>55%</b><span>Share in water rescue</span></div>
+<div class="kpi"><b>~75%</b><span>Male share</span></div>
+<div class="kpi"><b>1,564</b><span>Certificates expired (as of 26 Nov 2026)</span></div>
+</div>
+<div class="grid">
+<section class="card wide"><h2>Personnel by county and duty category</h2><p class="note">New Taipei has 1,268 people, about a quarter of the national total</p><div class="box tall"><canvas id="c1" role="img" aria-label="Stacked bar of duty categories by county"></canvas></div></section>
+<section class="card"><h2>Duty category share</h2><p class="note">Water 2,854 · Land 1,387 · Mountain 646 · Medical 272</p><div class="box"><canvas id="c2" role="img" aria-label="Doughnut of duty categories"></canvas></div></section>
+<section class="card"><h2>Certificate validity status</h2><p class="note">As of 26 Nov 2026; confirm renewals with the authorities</p><div class="box"><canvas id="c3" role="img" aria-label="Certificate status chart"></canvas></div></section>
+<section class="card wide"><h2>Men and women by county</h2><p class="note">Number of people</p><div class="box"><canvas id="c4" role="img" aria-label="Gender by county"></canvas></div></section>
+<section class="card wide"><h2>Top 10 groups by headcount</h2><div class="box"><canvas id="c5" role="img" aria-label="Top 10 groups"></canvas></div></section>
+<section class="card wide"><h2>Category mix by county (%)</h2><p class="note">Share of each county's personnel by duty category</p><div class="box tall"><canvas id="c6" role="img" aria-label="Category mix by county"></canvas></div></section>
+<section class="card wide"><h2>Category coverage matrix</h2><p class="note">People registered per county and category; grey 0 means no registered group</p><div class="tw"><table id="cov"></table></div></section>
+<section class="card"><h2>Group size distribution</h2><p class="note" id="sz-note"></p><div class="box"><canvas id="c7" role="img" aria-label="Group size distribution"></canvas></div></section>
+<section class="card"><h2>Groups and average size by county</h2><p class="note">Bars: number of groups. Line: average people per group</p><div class="box"><canvas id="c8" role="img" aria-label="Groups and average size"></canvas></div></section>
+<section class="card wide"><h2>Female share by county</h2><p class="note">Women as % of county total; national average about <span id="fall"></span></p><div class="box"><canvas id="c9" role="img" aria-label="Female share by county"></canvas></div></section>
+<section class="card wide"><h2>Certificate status by county</h2><p class="note">As of 26 Nov 2026. All 32 New Taipei groups share the expiry date 2026-01-26, the main source of expired certificates</p><div class="box tall"><canvas id="c10" role="img" aria-label="Certificate status by county"></canvas></div></section>
+<section class="card wide"><h2>Average age of groups</h2><p class="note">The roster gives only each group's average age; most fall between 47 and 60</p><div class="two"><div class="tw"><h3>Oldest</h3><table><tr><th>Group</th><th>Age</th></tr><tr><td>社團法人水里救援協會 (Nantou)</td><td>66</td></tr><tr><td>社團法人新竹市救急會</td><td>65</td></tr><tr><td>高雄市甲仙救難協會</td><td>65</td></tr><tr><td>社團法人宜蘭縣救難協會</td><td>65</td></tr><tr><td>花蓮縣台九線救難協會</td><td>62</td></tr></table></div><div class="tw"><h3>Youngest</h3><table><tr><th>Group</th><th>Age</th></tr><tr><td>台灣院前救護協會 (New Taipei)</td><td>33</td></tr><tr><td>社團法人臺南市緊急救護協會</td><td>36</td></tr><tr><td>花蓮縣潛水協會</td><td>36</td></tr><tr><td>社團法人臺中市民團協會</td><td>37</td></tr><tr><td>花蓮縣海上救生協會, 臺東縣海上救生協會</td><td>38</td></tr></table></div></div><p class="note" style="margin-top:10px">Younger groups are mostly medical, diving or sea lifesaving; traditional land rescue groups skew older.</p></section>
+<section class="card wide"><h2>Key findings and recommendations</h2><ul class="ins">
+<li><b>Water rescue is over-concentrated.</b> Water makes up 55%; New Taipei alone has 1,077 people, over 30% of the national water total, and 26 of its 32 groups are registered for water.</li>
+<li><b>Medical capacity is the thinnest.</b> Only New Taipei, Taoyuan, Miaoli, Changhua and Tainan register medical groups (272 people, 5%). Keelung, Penghu, Pingtung and the eastern counties have none.</li>
+<li><b>Regional gaps in mountain and land rescue.</b> Yilan, Hualien and Taitung have no mountain-rescue registration, which seems at odds with their terrain.</li>
+<li><b>Single-category counties.</b> Keelung, Pingtung and Penghu register water rescue only.</li>
+<li><b>Certificate renewal risk.</b> About 30% of personnel hold certificates past their expiry date, including all 1,268 in New Taipei on the same day; another 1,054 expire by end of 2026. Renewals may already have happened, so confirm with the authorities.</li>
+<li><b>Aging and gender balance.</b> Average ages are high and women are under a quarter of personnel, higher in Taoyuan and Hsinchu City (about 30%) and lower in Keelung and Yilan. Recruiting younger people and women is a long-term task.</li>
+<li><b>Small groups.</b> Most groups have 20 to 40 people, so large disasters will need cross-group dispatch.</li>
+</ul></section>
+</div>
+<footer>Source: national roster of registered disaster prevention and response groups. County figures come from the roster's county total rows; certificate status is inferred from each group's expiry date.</footer>
+</main>
+<script>
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={water:css('--water'),land:css('--land'),mount:css('--mount'),med:css('--med'),sub:css('--sub'),grid:css('--grid')};
+Chart.defaults.color=C.sub;
+const gx={grid:{color:C.grid}};
+const sc=(x,y)=>({x:{stacked:x,...gx},y:{stacked:y,...gx}});
+// [county,total,mountain,water,land,medical,male,female]
+const D=[
+["New Taipei",1268,131,1077,0,60,955,313],["Kaohsiung",567,98,261,208,0,425,142],["Taichung",519,69,117,333,0,430,89],
+["Nantou",332,177,66,89,0,272,60],["Changhua",251,0,52,154,45,203,48],["Taoyuan",249,26,134,0,89,167,82],
+["Yilan",228,0,169,59,0,205,23],["Hualien",207,0,134,73,0,172,35],["Miaoli",206,0,42,106,58,178,28],
+["Pingtung",190,0,190,0,0,163,27],["Taipei",178,46,84,48,0,146,32],["Yunlin",169,0,58,111,0,146,23],
+["Hsinchu County",153,50,103,0,0,114,39],["Tainan",131,49,62,0,20,104,27],["Taitung",127,0,68,59,0,104,23],
+["Hsinchu City",118,0,80,38,0,81,37],["Chiayi City",93,0,50,43,0,76,17],["Chiayi County",87,0,21,66,0,70,17],
+["Keelung",46,0,46,0,0,44,2],["Penghu",40,0,40,0,0,40,0]];
+const L=D.map(d=>d[0]);
+new Chart(c1,{type:'bar',data:{labels:L,datasets:[{label:'Water',data:D.map(d=>d[3]),backgroundColor:C.water},{label:'Land',data:D.map(d=>d[4]),backgroundColor:C.land},{label:'Mountain',data:D.map(d=>d[2]),backgroundColor:C.mount},{label:'Medical',data:D.map(d=>d[5]),backgroundColor:C.med}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:sc(true,true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+new Chart(c2,{type:'doughnut',data:{labels:['Water','Land','Mountain','Medical'],datasets:[{data:[2854,1387,646,272],backgroundColor:[C.water,C.land,C.mount,C.med],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom'}}}});
+new Chart(c3,{type:'bar',data:{labels:['Expired','Expires by end of 2026','Valid into 2027+'],datasets:[{data:[1564,1054,2541],backgroundColor:[C.med,C.land,C.mount]}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc(false,false)}});
+new Chart(c4,{type:'bar',data:{labels:L,datasets:[{label:'Male',data:D.map(d=>d[6]),backgroundColor:C.water},{label:'Female',data:D.map(d=>d[7]),backgroundColor:C.land}]},options:{maintainAspectRatio:false,scales:sc(true,true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+const T=[["新北市救難協會",175],["中華民國山難救助協會南投縣支會",121],["中華民國山難救助協會高雄市支會",98],["台灣樂山協會",85],["宜蘭縣蘭陽救援協會",73],["新北市救生員教育服務推廣協會",69],["屏東縣水上救生協會",68],["中華民國紅十字會台灣省分會(新店同心救難隊)",67],["社團法人苗栗縣救難協會",66],["雲林縣特種搜救協會",62]];
+new Chart(c5,{type:'bar',data:{labels:T.map(t=>t[0]),datasets:[{data:T.map(t=>t[1]),backgroundColor:C.water}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:sc(false,false)}});
+const S={"New Taipei":[37,46,33,33,24,67,31,32,31,27,85,22,32,45,29,25,36,26,21,39,34,22,27,69,175,41,30,29,22,35,31,32],"Kaohsiung":[28,98,44,41,20,23,20,57,26,33,38,20,28,41,50],"Taichung":[47,20,21,30,25,38,29,51,22,30,41,20,34,37,33,41],"Taoyuan":[19,40,18,26,49,30,37,30],"Yilan":[25,36,41,73,30,23],"Hualien":[32,22,20,27,28,46,32],"Nantou":[121,30,56,42,59,24],"Miaoli":[66,26,40,22,32,20],"Taipei":[46,48,21,33,30],"Changhua":[21,52,45,79,54],"Pingtung":[68,20,59,20,23],"Tainan":[34,20,24,25,28],"Taitung":[22,35,24,46],"Yunlin":[26,32,62,49],"Hsinchu City":[39,38,41],"Chiayi County":[24,21,42],"Chiayi City":[30,20,43],"Hsinchu County":[103,50],"Keelung":[46],"Penghu":[40]};
+const pct=(v,d)=>d[1]?+(v/d[1]*100).toFixed(1):0;
+new Chart(c6,{type:'bar',data:{labels:L,datasets:[{label:'Water',data:D.map(d=>pct(d[3],d)),backgroundColor:C.water},{label:'Land',data:D.map(d=>pct(d[4],d)),backgroundColor:C.land},{label:'Mountain',data:D.map(d=>pct(d[2],d)),backgroundColor:C.mount},{label:'Medical',data:D.map(d=>pct(d[5],d)),backgroundColor:C.med}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:{x:{stacked:true,max:100,...gx,ticks:{callback:v=>v+'%'}},y:{stacked:true,...gx}},plugins:{tooltip:{mode:'index',intersect:false,callbacks:{label:c=>c.dataset.label+' '+c.parsed.x+'%'}}}}});
+cov.innerHTML='<tr><th>County</th><th>Water</th><th>Land</th><th>Mountain</th><th>Medical</th><th>Groups</th></tr>'+D.map(d=>'<tr><td>'+d[0]+'</td>'+[d[3],d[4],d[2],d[5]].map(v=>v?'<td>'+v.toLocaleString()+'</td>':'<td class="zero">0</td>').join('')+'<td>'+S[d[0]].length+'</td></tr>').join('');
+const all=Object.values(S).flat();const bk=[['20–24',20,24],['25–29',25,29],['30–39',30,39],['40–59',40,59],['60+',60,999]];
+const srt=[...all].sort((a,b)=>a-b);
+document.getElementById('sz-note').textContent=all.length+' groups; median '+srt[Math.floor(srt.length/2)]+' people, smallest '+srt[0]+', largest '+srt[srt.length-1];
+new Chart(c7,{type:'bar',data:{labels:bk.map(b=>b[0]),datasets:[{data:bk.map(b=>all.filter(x=>x>=b[1]&&x<=b[2]).length),backgroundColor:C.water}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:gx,y:{...gx,title:{display:true,text:'Groups'}}}}});
+new Chart(c8,{data:{labels:L,datasets:[{type:'bar',label:'Groups',data:D.map(d=>S[d[0]].length),backgroundColor:C.water,yAxisID:'y'},{type:'line',label:'Avg people per group',data:D.map(d=>+(d[1]/S[d[0]].length).toFixed(1)),borderColor:C.land,backgroundColor:C.land,yAxisID:'y1',tension:.2}]},options:{maintainAspectRatio:false,scales:{x:gx,y:{...gx,title:{display:true,text:'Groups'}},y1:{position:'right',grid:{display:false},title:{display:true,text:'Avg people'}}}}});
+const fo=D.map(d=>[d[0],+(d[7]/d[1]*100).toFixed(1)]).sort((a,b)=>b[1]-a[1]);
+document.getElementById('fall').textContent=(D.reduce((a,d)=>a+d[7],0)/5159*100).toFixed(1)+'%';
+new Chart(c9,{type:'bar',data:{labels:fo.map(x=>x[0]),datasets:[{data:fo.map(x=>x[1]),backgroundColor:C.land}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:gx,y:{...gx,ticks:{callback:v=>v+'%'}}}}});
+const E={"New Taipei":[1268,0,0],"Kaohsiung":[0,0,567],"Taichung":[22,78,419],"Nantou":[0,332,0],"Changhua":[0,251,0],"Taoyuan":[0,0,249],"Yilan":[91,0,137],"Hualien":[0,207,0],"Miaoli":[0,0,206],"Taipei":[0,48,130],"Pingtung":[0,0,190],"Hsinchu County":[0,0,153],"Tainan":[34,0,97],"Taitung":[0,0,127],"Yunlin":[62,0,107],"Hsinchu City":[0,118,0],"Chiayi City":[0,20,73],"Chiayi County":[87,0,0],"Keelung":[0,0,46],"Penghu":[0,0,40]};
+new Chart(c10,{type:'bar',data:{labels:L,datasets:[{label:'Expired',data:L.map(l=>E[l][0]),backgroundColor:C.med},{label:'Expires by end of 2026',data:L.map(l=>E[l][1]),backgroundColor:C.land},{label:'2027 or later',data:L.map(l=>E[l][2]),backgroundColor:C.mount}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:sc(true,true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+</script>
+</body>
+</html>

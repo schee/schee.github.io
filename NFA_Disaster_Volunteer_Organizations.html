@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Taiwan Disaster Prevention & Response Volunteer Organizations: Analysis</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#f6f4f1;--card:#fff;--ink:#2a2420;--sub:#6e6259;--line:#e2dad2;--a:#2f7f78;--b:#c2693a;--c:#6a5aa8;--d:#b08a2a;--grid:#ece6df;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1613;--card:#241e1a;--ink:#efe8e1;--sub:#b0a398;--line:#3a312b;--a:#5fb8af;--b:#e08d5f;--c:#9c8ee0;--d:#d9b24d;--grid:#312a25}}
+:root[data-theme="dark"]{--bg:#1a1613;--card:#241e1a;--ink:#efe8e1;--sub:#b0a398;--line:#3a312b;--a:#5fb8af;--b:#e08d5f;--c:#9c8ee0;--d:#d9b24d;--grid:#312a25}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.55}
+main{max-width:1040px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:0 0 4px}
+.sub{color:var(--sub);margin:0 0 20px;font-size:.92rem}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.kpi,.card{background:var(--card);border:1px solid var(--line);border-radius:6px}
+.kpi{padding:12px 14px}.kpi b{display:block;font-size:1.6rem}.kpi span{color:var(--sub);font-size:.82rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{padding:16px;min-width:0}.wide{grid-column:1/-1}
+h2{font-size:1.05rem;margin:0 0 2px}h3{font-size:.95rem;margin:0 0 6px}
+.note{color:var(--sub);font-size:.84rem;margin:0 0 12px}
+.box{position:relative;height:300px}.box.tall{height:420px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}.tw{overflow-x:auto}
+ul.ins{margin:0;padding-left:1.2em}ul.ins li{margin-bottom:8px}
+@media(max-width:720px){.grid,.two{grid-template-columns:1fr}}
+footer{color:var(--sub);font-size:.8rem;margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+<h1>Taiwan Disaster Prevention & Response Volunteer Organizations: Analysis</h1>
+<p class="sub">Roster updated 20 Jan 2026 (ROC 115) · 61 organizations in 11 counties and cities (including Kinmen). Organization names are kept in Chinese.</p>
+<div class="kpis">
+<div class="kpi"><b>1,671</b><span>Total ID-badge holders</span></div>
+<div class="kpi"><b>54%</b><span>Share in neighborhood rescue teams</span></div>
+<div class="kpi"><b>~40%</b><span>Female share</span></div>
+<div class="kpi"><b>67%</b><span>Certificates expiring 31 Dec 2026</span></div>
+</div>
+<div class="grid">
+<section class="card wide"><h2>Personnel by county and organization type</h2><p class="note">Nantou has 551 people, about a third of the national total</p><div class="box tall"><canvas id="c1" role="img" aria-label="Stacked bar of organization types by county"></canvas></div></section>
+<section class="card"><h2>Type share (people)</h2><p class="note">Neighborhood 901 · Fire outreach 382 · Emergency rescue 305 · Medical 83</p><div class="box"><canvas id="c2" role="img" aria-label="Doughnut of types"></canvas></div></section>
+<section class="card"><h2>Organizations by type</h2><p class="note">Neighborhood 31 · Fire outreach 17 · Emergency rescue 12 · Medical 1</p><div class="box"><canvas id="c3" role="img" aria-label="Organizations per type"></canvas></div></section>
+<section class="card wide"><h2>Men and women by county</h2><p class="note">All 17 Hsinchu County women's fire-prevention outreach teams are female, which lifts the overall female share</p><div class="box"><canvas id="c4" role="img" aria-label="Gender by county"></canvas></div></section>
+<section class="card"><h2>Average age of organizations</h2><p class="note" id="agenote"></p><div class="box"><canvas id="c5" role="img" aria-label="Age distribution"></canvas></div></section>
+<section class="card"><h2>Organization size</h2><p class="note" id="sznote"></p><div class="box"><canvas id="c6" role="img" aria-label="Size distribution"></canvas></div></section>
+<section class="card wide"><h2>Average age by county</h2><p class="note">Simple mean of each organization's average age, not weighted by headcount</p><div class="box"><canvas id="c7" role="img" aria-label="Average age by county"></canvas></div></section>
+<section class="card wide"><h2>Oldest and youngest organizations</h2><div class="two"><div class="tw"><h3>Highest average age</h3><table><tr><th>Organization</th><th>Age</th></tr><tr><td>南投縣-埔里鎮桃米里睦鄰救援隊</td><td>76</td></tr><tr><td>南投縣-中寮鄉福盛睦鄰救援隊</td><td>73</td></tr><tr><td>南投縣-水里鄉民和村睦鄰救援隊</td><td>73</td></tr><tr><td>南投縣-竹山鎮木屐寮秀林睦鄰救援隊</td><td>73</td></tr><tr><td>臺北市中山睦鄰救援隊</td><td>71</td></tr></table></div><div class="tw"><h3>Lowest average age</h3><table><tr><th>Organization</th><th>Age</th></tr><tr><td>新竹市-鳳凰志工隊</td><td>44</td></tr><tr><td>虎尾寮民間緊急救援隊</td><td>49</td></tr><tr><td>新竹縣婦女防火宣導總隊高鐵分隊</td><td>50</td></tr><tr><td>澎湖縣吉貝村緊急救援隊</td><td>52</td></tr><tr><td>臺北市內湖睦鄰救援隊</td><td>53</td></tr></table></div></div></section>
+<section class="card wide"><h2>Certificate validity status</h2><p class="note">As of 26 Nov 2026. Organizations in Nantou, Hsinchu, Changhua and Taichung all expire on 2026-12-31</p><div class="box tall"><canvas id="c8" role="img" aria-label="Certificate status by county"></canvas></div></section>
+<section class="card wide"><h2>Groups plus volunteer organizations by county</h2><p class="note">5,159 people in groups plus 1,671 in volunteer organizations, 6,830 in total. Kinmen appears only in the volunteer roster</p><div class="box tall"><canvas id="c9" role="img" aria-label="Combined personnel by county"></canvas></div></section>
+<section class="card wide"><h2>Key findings and recommendations</h2><ul class="ins">
+<li><b>Neighborhood rescue teams are the backbone, concentrated in Nantou.</b> They total 901 people; Nantou alone has 19 teams and 531 people, over 30% of all volunteer-organization personnel, mostly rural village teams.</li>
+<li><b>Hsinchu County's women's fire-prevention teams drive the female share.</b> Its 17 teams (382 women) account for 57% of all women; excluding them, the rest is about 22% female.</li>
+<li><b>Ages skew high.</b> Most organizations average 55 to 70; several Nantou teams are 66 to 76, so succession planning is needed.</li>
+<li><b>Certificates cluster at year-end.</b> 1,116 people (67%) hold certificates expiring 2026-12-31, and 116 more (1 Keelung team, 3 Taipei teams) are already expired. Delays in renewal could cause widespread gaps. Records may have been updated, so confirm with the authorities.</li>
+<li><b>Only half of the counties have registrations.</b> New Taipei, Taoyuan, Miaoli, Yunlin, Chiayi County, Kaohsiung, Pingtung, Yilan, Hualien, Taitung and Lienchiang have none.</li>
+<li><b>Emergency rescue and medical are scarce.</b> 12 emergency rescue teams hold 305 people (93 in Penghu); the only medical organization is Hsinchu City's 新竹市-鳳凰志工隊 (83 people).</li>
+<li><b>Small teams with a 20-person pattern.</b> Most have 20 to 30 people and many have exactly 20, possibly reflecting a formation threshold.</li>
+</ul></section>
+</div>
+<footer>Source: national roster of disaster prevention and response volunteer organizations. County figures come from the roster's total rows; certificate status is inferred from expiry dates.</footer>
+</main>
+<script>
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C={a:css('--a'),b:css('--b'),c:css('--c'),d:css('--d'),sub:css('--sub'),grid:css('--grid')};
+Chart.defaults.color=C.sub;
+const gx={grid:{color:C.grid}};
+const sc=s=>({x:{stacked:s,...gx},y:{stacked:s,...gx}});
+const yt=t=>({...gx,title:{display:true,text:t}});
+// [county,total,male,female,fire outreach,medical,emergency rescue,neighborhood]
+const D=[["Nantou",551,489,62,0,0,20,531],["Hsinchu County",382,0,382,382,0,0,0],["Taipei",199,118,81,0,0,0,199],["Penghu",129,95,34,0,0,93,36],["Keelung",126,100,26,0,0,103,23],["Hsinchu City",83,45,38,0,83,0,0],["Taichung",56,50,6,0,0,56,0],["Changhua",44,37,7,0,0,0,44],["Chiayi City",36,26,10,0,0,0,36],["Tainan",33,23,10,0,0,33,0],["Kinmen",32,22,10,0,0,0,32]];
+const L=D.map(d=>d[0]);
+new Chart(c1,{type:'bar',data:{labels:L,datasets:[{label:'Neighborhood',data:D.map(d=>d[7]),backgroundColor:C.a},{label:'Fire outreach',data:D.map(d=>d[4]),backgroundColor:C.b},{label:'Emergency rescue',data:D.map(d=>d[6]),backgroundColor:C.c},{label:'Medical',data:D.map(d=>d[5]),backgroundColor:C.d}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:sc(true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+new Chart(c2,{type:'doughnut',data:{labels:['Neighborhood','Fire outreach','Emergency rescue','Medical'],datasets:[{data:[901,382,305,83],backgroundColor:[C.a,C.b,C.c,C.d],borderWidth:0}]},options:{maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom'}}}});
+new Chart(c3,{type:'bar',data:{labels:['Neighborhood','Fire outreach','Emergency rescue','Medical'],datasets:[{data:[31,17,12,1],backgroundColor:[C.a,C.b,C.c,C.d]}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:gx,y:yt('Organizations')}}});
+new Chart(c4,{type:'bar',data:{labels:L,datasets:[{label:'Male',data:D.map(d=>d[2]),backgroundColor:C.a},{label:'Female',data:D.map(d=>d[3]),backgroundColor:C.b}]},options:{maintainAspectRatio:false,scales:sc(true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+const A={"Nantou":[64,73,56,73,66,55,73,60,57,67,66,69,62,76,69,69,64,61,58,59],"Hsinchu County":[66,68,63,65,65,66,70,62,50,64,66,64,62,66,61,66,65],"Taipei":[61,66,71,66,53,59,67],"Penghu":[66,52,57,56,59],"Keelung":[61,62,63,58,58],"Hsinchu City":[44],"Taichung":[57,57],"Changhua":[60],"Chiayi City":[58],"Tainan":[49],"Kinmen":[62]};
+const Z=[10,10,32,20,20,20,20,20,57,47,21,43,32,20,30,22,46,20,20,41,50,20,24,20,25,24,20,20,18,22,21,20,20,20,20,18,20,30,39,33,22,32,22,21,19,34,23,25,25,83,36,20,44,36,33,36,26,20,25,22,32];
+const ages=Object.values(A).flat(),mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const ab=[['Under 50',0,49],['50–54',50,54],['55–59',55,59],['60–64',60,64],['65–69',65,69],['70+',70,99]];
+document.getElementById('agenote').textContent=ages.length+' teams, average '+mean(ages).toFixed(1)+' years; '+ages.filter(x=>x>=60).length+' teams are 60 or older';
+new Chart(c5,{type:'bar',data:{labels:ab.map(b=>b[0]),datasets:[{data:ab.map(b=>ages.filter(x=>x>=b[1]&&x<=b[2]).length),backgroundColor:C.b}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:gx,y:yt('Organizations')}}});
+const zb=[['10–19',10,19],['20',20,20],['21–29',21,29],['30–39',30,39],['40+',40,999]];
+const s=[...Z].sort((a,b)=>a-b);
+document.getElementById('sznote').textContent=Z.length+' teams, median '+s[Math.floor(s.length/2)]+' people; '+Z.filter(x=>x==20).length+' teams have exactly 20';
+new Chart(c6,{type:'bar',data:{labels:zb.map(b=>b[0]),datasets:[{data:zb.map(b=>Z.filter(x=>x>=b[1]&&x<=b[2]).length),backgroundColor:C.a}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:gx,y:yt('Organizations')}}});
+const am=Object.entries(A).map(([k,v])=>[k,+mean(v).toFixed(1)]).sort((a,b)=>b[1]-a[1]);
+new Chart(c7,{type:'bar',data:{labels:am.map(x=>x[0]),datasets:[{data:am.map(x=>x[1]),backgroundColor:C.c}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:gx,y:{...yt('Years'),min:40}}}});
+const E={"Nantou":[0,551,0],"Hsinchu County":[0,382,0],"Taipei":[93,0,106],"Penghu":[0,0,129],"Keelung":[23,0,103],"Hsinchu City":[0,83,0],"Taichung":[0,56,0],"Changhua":[0,44,0],"Chiayi City":[0,0,36],"Tainan":[0,0,33],"Kinmen":[0,0,32]};
+new Chart(c8,{type:'bar',data:{labels:L,datasets:[{label:'Expired',data:L.map(l=>E[l][0]),backgroundColor:C.b},{label:'Expires 2026-12-31',data:L.map(l=>E[l][1]),backgroundColor:C.d},{label:'2027 or later',data:L.map(l=>E[l][2]),backgroundColor:C.a}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:sc(true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+const G={"New Taipei":1268,"Kaohsiung":567,"Taichung":519,"Nantou":332,"Changhua":251,"Taoyuan":249,"Yilan":228,"Hualien":207,"Miaoli":206,"Taipei":178,"Pingtung":190,"Hsinchu County":153,"Tainan":131,"Taitung":127,"Yunlin":169,"Hsinchu City":118,"Chiayi City":93,"Chiayi County":87,"Keelung":46,"Penghu":40,"Kinmen":0};
+const V=Object.fromEntries(D.map(d=>[d[0],d[1]]));
+const K=Object.keys(G).sort((a,b)=>(G[b]+(V[b]||0))-(G[a]+(V[a]||0)));
+new Chart(c9,{type:'bar',data:{labels:K,datasets:[{label:'Disaster response groups',data:K.map(k=>G[k]),backgroundColor:C.a},{label:'Volunteer organizations',data:K.map(k=>V[k]||0),backgroundColor:C.b}]},options:{indexAxis:'y',maintainAspectRatio:false,scales:sc(true),plugins:{tooltip:{mode:'index',intersect:false}}}});
+</script>
+</body>
+</html>
